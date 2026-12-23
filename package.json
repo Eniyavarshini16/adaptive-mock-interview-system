@@ -1,0 +1,37 @@
+{
+  "name": "adaptive-mock-interview-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scalable AI-Powered Adaptive Mock Interview System built with Next.js, TypeScript, Gemini API, and Prisma",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:setup": "prisma generate && prisma db push",
+    "test": "tsx --test tests/adaptive.test.ts",
+    "load-test": "tsx scripts/load-test.ts",
+    "sample-interview": "tsx scripts/run-sample-interview.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@prisma/client": "^6.10.0",
+    "next": "^15.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.3",
+    "prisma": "^6.10.0",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.0"
+  }
+}
