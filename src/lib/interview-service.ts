@@ -125,7 +125,6 @@ export function formatSessionDTO(
   };
 }
 
-// ---------- Background Job Handlers ----------
 
 async function handleGenerateStandaloneQuestions(payload: Record<string, unknown>) {
   const skills = payload.skills as string[];
@@ -359,8 +358,6 @@ async function handleEvaluateAndAdapt(payload: Record<string, unknown>) {
       report,
     };
   }
-
-  // 2. Decide adaptive next question deterministically
   const history = session.questions
     .filter((q) => q.id === currentQuestion.id || q.answer?.overallScore != null)
     .map((q) => ({
@@ -379,8 +376,6 @@ async function handleEvaluateAndAdapt(payload: Record<string, unknown>) {
     latestEvaluation: evaluation,
     history,
   });
-
-  // 3. Generate adaptive next question via Gemini (or mock)
   const nextQuestionData = await generateAdaptiveNextQuestion({
     targetRole: session.targetRole,
     skills,
@@ -390,8 +385,6 @@ async function handleEvaluateAndAdapt(payload: Record<string, unknown>) {
     previousEvaluation: evaluation,
     askedQuestions: session.questions.map((q) => q.text),
   });
-
-  // 4. Persist evaluation + next question atomically inside a transaction
   const nextOrderIndex = currentQuestion.orderIndex + 1;
   const savedNextQuestion = await runDbWrite(() =>
     prisma.$transaction(async (tx) => {
@@ -410,8 +403,6 @@ async function handleEvaluateAndAdapt(payload: Record<string, unknown>) {
           evaluatedAt: new Date(),
         },
       });
-
-      // Idempotent check against concurrent retries creating duplicate orderIndex
       const existingNext = await tx.question.findUnique({
         where: {
           sessionId_orderIndex: {
@@ -494,8 +485,6 @@ export function ensureHandlersRegistered(): void {
   globalForHandlers.interviewHandlersRegistered = true;
 }
 
-// ---------- Public Service Operations ----------
-
 export async function createInterviewSession(input: {
   studentId: string;
   targetRole: string;
@@ -548,7 +537,6 @@ export async function getIsolatedSession(sessionId: string, studentId: string) {
     throw new ServiceError("Interview session not found.", 404, "SESSION_NOT_FOUND");
   }
 
-  // Strict per-student session isolation
   if (session.studentId !== studentId) {
     throw new ServiceError(
       "Access denied: this session belongs to another student.",
