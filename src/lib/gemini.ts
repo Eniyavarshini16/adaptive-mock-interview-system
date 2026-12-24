@@ -40,8 +40,6 @@ export class AIServiceError extends Error {
     this.name = "AIServiceError";
   }
 }
-
-// Shared singleton limiter across requests in this server instance
 const globalForAI = globalThis as unknown as {
   aiLimiter: ConcurrencyAndRateLimiter | undefined;
   geminiClient: GoogleGenAI | undefined;
@@ -99,7 +97,6 @@ function classifyError(err: unknown): AIServiceError {
     lower.includes("quota exceeded") ||
     lower.includes("billing")
   ) {
-    // Hard quota exhaustion should fail fast instead of burning retries
     return new AIServiceError(message, "RATE_LIMIT", false, err);
   }
   if (
@@ -220,7 +217,7 @@ async function callGeminiStructured<T>(
         throw classified;
       }
 
-      // Exponential backoff with jitter to prevent thundering herd on retries
+      
       const baseDelay = classified.code === "RATE_LIMIT" ? 800 : 350;
       const delay = Math.min(8000, baseDelay * Math.pow(2, attempt - 1));
       const jitter = Math.floor(Math.random() * 250);
@@ -233,8 +230,6 @@ async function callGeminiStructured<T>(
     new AIServiceError("Failed to call Gemini after retries.", "UPSTREAM_ERROR", false)
   );
 }
-
-// ---------- Deterministic Mock Provider (for 500-student load test & offline tests) ----------
 
 function shouldUseMock(): boolean {
   const env = getEnv();
@@ -363,7 +358,6 @@ function buildMockEvaluation(answer: string, difficulty: DifficultyLevel): Evalu
   };
 }
 
-// ---------- Public AI Service Methods ----------
 
 export async function generateQuestions(params: {
   targetRole: string;
@@ -450,7 +444,6 @@ export async function generateAdaptiveNextQuestion(params: {
     AIQuestionSchema
   );
 
-  // Enforce adaptive engine's chosen difficulty & skill even if model drifted
   return {
     ...result,
     difficulty: params.decision.nextDifficulty,
@@ -477,7 +470,6 @@ export async function generateFinalReport(params: {
     action: "deepen" | "reinforce" | "simplify" | "complete";
   }>;
 }): Promise<FinalReport> {
-  // Deterministic aggregations computed server-side (never delegated solely to LLM)
   const skillMap = new Map<string, { sum: number; count: number }>();
   for (const item of params.transcript) {
     const existing = skillMap.get(item.skillFocus) ?? { sum: 0, count: 0 };
