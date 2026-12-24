@@ -6,11 +6,7 @@ import { SubmitAnswerRequestSchema } from "@/lib/schemas";
 
 type RouteContext = { params: Promise<{ sessionId: string }> };
 
-/**
- * POST /api/sessions/[sessionId]/answer
- * Persists the student's answer and enqueues async evaluation + adaptive next question generation.
- * Returns 202 Accepted immediately so concurrent students never block on Gemini latency.
- */
+
 export async function POST(req: NextRequest, context: RouteContext) {
   try {
     const { sessionId } = await context.params;
