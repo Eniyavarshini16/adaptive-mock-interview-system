@@ -33,11 +33,6 @@ export function stepDifficulty(
 ): DifficultyLevel {
   return indexToDifficulty(difficultyToIndex(current) + delta);
 }
-
-/**
- * Computes weighted overall score from the three evaluation dimensions.
- * Correctness carries the most weight, followed by depth and relevance.
- */
 export function computeWeightedScore(
   correctness: number,
   depth: number,
@@ -84,11 +79,7 @@ function findWeakestDimension(
   return entries[0][0];
 }
 
-/**
- * Selects which skill to test next:
- * 1. Prioritize skills from the student's list that haven't been asked yet.
- * 2. If all skills were asked, revisit the skill with the lowest average score.
- */
+
 export function selectNextSkill(
   skills: string[],
   history: Array<{ skillFocus: string; overallScore: number }>,
@@ -97,7 +88,7 @@ export function selectNextSkill(
   if (skills.length === 0) return "General Engineering";
   if (skills.length === 1) return skills[0];
 
-  // If the answer was weak and we want to simplify, stay on the same skill to reinforce foundations
+  
   const lastEntry = history[history.length - 1];
   if (latestAction === "simplify" && lastEntry) {
     const match = skills.find(
@@ -127,7 +118,7 @@ export function selectNextSkill(
   const unasked = skills.find((s) => (normalizedCounts.get(s.toLowerCase()) ?? 0) === 0);
   if (unasked) return unasked;
 
-  // Otherwise pick the skill with the lowest average score (tie-break by fewest questions)
+  // Otherwise pick the skill with the lowest average score 
   let chosen = skills[0];
   let lowestAvg = Infinity;
   let fewestCount = Infinity;
@@ -146,11 +137,6 @@ export function selectNextSkill(
   return chosen;
 }
 
-/**
- * Pure, deterministic adaptive policy engine.
- * Decides the next difficulty level, pedagogical action, target skill, and prompt directive
- * strictly from server-verified evaluation scores and session history.
- */
 export function decideNextQuestionStrategy(context: AdaptiveContext): AdaptiveDecision {
   const { currentDifficulty, skills, latestScore, latestEvaluation, history } = context;
   const weakestDimension = findWeakestDimension(latestEvaluation);
