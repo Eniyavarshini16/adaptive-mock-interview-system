@@ -9,9 +9,6 @@ export const QuestionTypeSchema = z.enum([
   "system-design",
   "follow-up",
 ]);
-
-// ---------- API Request Validation Schemas ----------
-
 export const GenerateQuestionsRequestSchema = z.object({
   skills: z
     .array(z.string().trim().min(1).max(60))
@@ -47,9 +44,6 @@ export const SubmitAnswerRequestSchema = z.object({
 export const StudentIdQuerySchema = z.object({
   studentId: z.string().trim().min(1, "studentId is required").max(100),
 });
-
-// ---------- AI Structured Output Validation Schemas ----------
-
 export const AIQuestionSchema = z.object({
   text: z.string().trim().min(10).max(1500),
   skillFocus: z.string().trim().min(1).max(100),
@@ -95,11 +89,6 @@ export const AIFinalReportSchema = z.object({
     .max(15)
     .default([]),
 });
-
-/**
- * Safely extracts JSON from a model response that might occasionally wrap JSON
- * inside markdown code fences despite responseMimeType="application/json".
- */
 export function extractJsonObject(rawText: string): unknown {
   const trimmed = rawText.trim();
   const fencedMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
