@@ -63,8 +63,6 @@ GEMINI_API_KEY="your_real_gemini_api_key"
 GEMINI_MODEL="gemini-3.5-flash-lite"
 AI_PROVIDER="gemini"
 ```
-*(Tip: Set `AI_PROVIDER="mock"` when running the 500-concurrent load test so you don't hit API quota limits.)*
-
 ### 3. Initialize the database
 ```bash
 npm run db:setup
