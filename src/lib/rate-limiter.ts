@@ -1,8 +1,3 @@
-/**
- * Concurrency semaphore + sliding-window RPM rate limiter.
- * Protects the upstream Gemini API from burst saturation when 500 students
- * submit answers concurrently.
- */
 export class ConcurrencyAndRateLimiter {
   private activeCount = 0;
   private waitQueue: Array<() => void> = [];
