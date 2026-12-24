@@ -10,7 +10,6 @@ function resolveDatabaseUrl(): string {
   const raw = process.env.DATABASE_URL ?? "file:./dev.db";
   if (!raw.startsWith("file:")) return raw;
 
-  // Ensure SQLite has generous socket/busy timeouts under heavy concurrent bursts
   const hasQuery = raw.includes("?");
   const params = new URLSearchParams(hasQuery ? raw.slice(raw.indexOf("?") + 1) : "");
   if (!params.has("connection_limit")) params.set("connection_limit", "10");
@@ -39,10 +38,6 @@ export function isSqlite(): boolean {
   return (process.env.DATABASE_URL ?? "file:./dev.db").startsWith("file:");
 }
 
-/**
- * Configures SQLite for concurrent workloads (WAL mode + busy timeout).
- * Safe no-op when running against PostgreSQL in production.
- */
 export async function ensureDbReady(): Promise<void> {
   if (globalForPrisma.sqliteConfigured) return;
 
@@ -59,11 +54,6 @@ export async function ensureDbReady(): Promise<void> {
   globalForPrisma.sqliteConfigured = true;
 }
 
-/**
- * Serializes write operations on SQLite so 500 concurrent requests queue cleanly
- * in memory (sub-ms per WAL write) instead of hitting SQLITE_BUSY / P1008 timeouts.
- * Zero-overhead pass-through when running against PostgreSQL.
- */
 export async function runDbWrite<T>(operation: () => Promise<T>): Promise<T> {
   if (!isSqlite()) {
     return operation();
