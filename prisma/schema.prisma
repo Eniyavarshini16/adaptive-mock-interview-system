@@ -3,9 +3,6 @@ generator client {
 }
 
 datasource db {
-  // SQLite for zero-setup portability across machines.
-  // For production 500+ concurrent writes, change provider to "postgresql"
-  // and point DATABASE_URL to a pooled Postgres instance (e.g., Neon/Supabase + PgBouncer).
   provider = "sqlite"
   url      = env("DATABASE_URL")
 }
@@ -14,13 +11,13 @@ model InterviewSession {
   id                  String   @id @default(cuid())
   studentId           String
   targetRole          String
-  skillsJson          String   // JSON array of strings
-  initialDifficulty   String   // easy | medium | hard | expert
-  currentDifficulty   String   // easy | medium | hard | expert
+  skillsJson          String   
+  initialDifficulty   String   
+  currentDifficulty   String   
   maxQuestions        Int      @default(5)
-  status              String   @default("INITIALIZING") // INITIALIZING | IN_PROGRESS | COMPLETED | FAILED
+  status              String   @default("INITIALIZING") 
   overallScore        Float?
-  reportJson          String?  // JSON string matching FinalReportSchema
+  reportJson          String?  
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
   completedAt         DateTime?
@@ -38,10 +35,10 @@ model Question {
   orderIndex        Int
   text              String
   skillFocus        String
-  difficulty        String   // easy | medium | hard | expert
-  questionType      String   @default("technical") // conceptual | technical | practical | system-design | follow-up
-  adaptationReason  String?  // Why this difficulty/focus was chosen
-  expectedTopicsJson String  // JSON array of key concepts expected in a strong answer
+  difficulty        String  
+  questionType      String   @default("technical") 
+  adaptationReason  String?  
+  expectedTopicsJson String  
   createdAt         DateTime @default(now())
 
   session           InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -61,10 +58,10 @@ model Answer {
   relevanceScore   Float?
   overallScore     Float?
   feedback         String?
-  strengthsJson    String?  // JSON array of strings
-  weaknessesJson   String?  // JSON array of strings
-  nextAction       String?  // deepen | reinforce | simplify | complete
-  evaluationStatus String   @default("PENDING") // PENDING | COMPLETED | FAILED
+  strengthsJson    String?  
+  weaknessesJson   String?  
+  nextAction       String?  
+  evaluationStatus String   @default("PENDING") 
   createdAt        DateTime @default(now())
   evaluatedAt      DateTime?
 
@@ -76,8 +73,8 @@ model Answer {
 
 model AsyncJob {
   id          String   @id @default(cuid())
-  type        String   // GENERATE_INITIAL_QUESTION | GENERATE_STANDALONE_QUESTIONS | EVALUATE_AND_ADAPT | GENERATE_REPORT
-  status      String   @default("PENDING") // PENDING | PROCESSING | COMPLETED | FAILED
+  type        String  
+  status      String   @default("PENDING") 
   sessionId   String?
   studentId   String?
   payloadJson String
