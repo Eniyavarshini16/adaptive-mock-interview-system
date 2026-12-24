@@ -4,11 +4,6 @@ import { ensureHandlersRegistered } from "@/lib/interview-service";
 import { enqueueJob, waitForJobCompletion } from "@/lib/queue";
 import { GenerateQuestionsRequestSchema } from "@/lib/schemas";
 
-/**
- * POST /api/questions/generate
- * Generates tailored interview questions from student skills, target role, and difficulty.
- * Non-blocking by default (returns 202 Accepted + jobId). Pass ?sync=true to wait inline.
- */
 export async function POST(req: NextRequest) {
   try {
     ensureHandlersRegistered();
