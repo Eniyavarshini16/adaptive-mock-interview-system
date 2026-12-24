@@ -1,18 +1,3 @@
-/**
- * Load test simulating 500 concurrent students participating simultaneously.
- *
- * Run against a running server configured with AI_PROVIDER=mock (so you don't hit
- * free-tier Gemini quota limits during the 500-student stress test):
- *
- *   AI_PROVIDER=mock npm run dev
- *   npm run load-test
- *
- * Optional flags / env vars:
- *   BASE_URL=http://localhost:3000
- *   CONCURRENT_STUDENTS=500
- *   QUESTIONS_PER_STUDENT=2
- */
-
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 const CONCURRENT_STUDENTS = Number(process.env.CONCURRENT_STUDENTS ?? "500");
 const QUESTIONS_PER_STUDENT = Number(process.env.QUESTIONS_PER_STUDENT ?? "2");
