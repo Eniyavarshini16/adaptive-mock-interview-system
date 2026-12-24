@@ -8,10 +8,6 @@ import { StudentIdQuerySchema } from "@/lib/schemas";
 
 type RouteContext = { params: Promise<{ sessionId: string }> };
 
-/**
- * GET /api/sessions/[sessionId]/report?studentId=...
- * Retrieves the final report if already generated.
- */
 export async function GET(req: NextRequest, context: RouteContext) {
   try {
     const { sessionId } = await context.params;
@@ -47,10 +43,6 @@ export async function GET(req: NextRequest, context: RouteContext) {
   }
 }
 
-/**
- * POST /api/sessions/[sessionId]/report
- * Triggers asynchronous final report generation (e.g., to end an interview early or regenerate).
- */
 export async function POST(req: NextRequest, context: RouteContext) {
   try {
     const { sessionId } = await context.params;
