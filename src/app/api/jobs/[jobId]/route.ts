@@ -5,12 +5,6 @@ import { getCachedJobStatus } from "@/lib/queue";
 
 type RouteContext = { params: Promise<{ jobId: string }> };
 
-/**
- * GET /api/jobs/[jobId]
- * Non-blocking polling endpoint for background AI jobs.
- * Checks the in-memory status cache first (avoiding DB read storms under 500-student polling),
- * falling back to the database on cache miss or after server restart.
- */
 export async function GET(req: NextRequest, context: RouteContext) {
   try {
     const { jobId } = await context.params;
