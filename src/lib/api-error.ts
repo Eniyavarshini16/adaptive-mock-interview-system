@@ -32,7 +32,7 @@ export function handleApiError(err: unknown) {
     );
   }
 
-  // Handle Prisma unique constraint conflict gracefully (e.g., duplicate answer race condition)
+
   if (
     typeof err === "object" &&
     err !== null &&
