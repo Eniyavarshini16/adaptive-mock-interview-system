@@ -98,10 +98,6 @@ export class QueueFullError extends Error {
   }
 }
 
-/**
- * Enqueues a non-blocking background job backed by the database.
- * Returns immediately with the persisted job ID so HTTP handlers return 202 Accepted.
- */
 export async function enqueueJob(params: {
   type: JobType;
   payload: Record<string, unknown>;
@@ -127,8 +123,6 @@ export async function enqueueJob(params: {
         sessionId: params.sessionId ?? null,
         studentId: params.studentId ?? null,
         payloadJson: JSON.stringify(params.payload),
-        // AI retries are handled inside gemini.ts with backoff; avoid multiplying
-        // retries at the queue layer (which drains free-tier API quota).
         maxAttempts: params.maxAttempts ?? 1,
       },
     })
@@ -150,7 +144,6 @@ export async function enqueueJob(params: {
   });
 
   state.pendingIds.push(job.id);
-  // Schedule draining asynchronously so the current API request returns immediately
   setImmediate(() => {
     void drainQueue();
   });
@@ -296,9 +289,6 @@ async function drainQueue(): Promise<void> {
   }
 }
 
-/**
- * Helper to await a job's completion within the same process (useful for optional ?sync=true mode).
- */
 export async function waitForJobCompletion(jobId: string, timeoutMs = 45_000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
